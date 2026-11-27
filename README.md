@@ -28,6 +28,6 @@ Your site appears at https://YOUR-USERNAME.github.io/midway-inn/ after about a m
 ## 4. Use the admin page
 1. GitHub > Settings > Developer settings > Personal access tokens > Fine-grained tokens > Generate.
    Repository access: only `midway-inn`. Permissions: Contents = Read and write.
-2. Open https://YOUR-USERNAME.github.io/midway-inn/admin.html, enter username, repo and token.
+2. Open https://midway-inn.vercel.app/admin.html. There is no separate admin password: connect with GitHub username `Mussa-chad`, repository `midway-inn`, branch `main`, and the token you created.
 3. Add hero slides, change prices, upload photos, then Save and publish.
-Keep the token private. Before editing files in VS Code again, run `git pull`, because admin saves are commits on GitHub.
+Keep the token private. Admin saves commit changes to GitHub; before editing files in VS Code again, run `git pull`.
