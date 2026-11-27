@@ -1,0 +1,23 @@
+{
+ "whatsapp": "260000000000",
+ "slides": [],
+ "features": [
+  {"title": "11 rooms", "text": "Three price levels, K350 to K450 a night.", "img": ""},
+  {"title": "Bar lounge", "text": "Cold drinks and music for guests and visitors.", "img": ""},
+  {"title": "Outside waiting area", "text": "Meet friends or wait for your ride in the open air.", "img": ""},
+  {"title": "Soccer viewing area", "text": "Watch live matches with a drink in hand.", "img": ""}
+ ],
+ "rooms": [
+  {"n": 1, "tier": "Standard", "price": 350, "note": "Double bed", "img": ""},
+  {"n": 2, "tier": "Standard", "price": 350, "note": "Double bed", "img": ""},
+  {"n": 3, "tier": "Standard", "price": 350, "note": "Double bed", "img": ""},
+  {"n": 4, "tier": "Standard", "price": 350, "note": "Double bed", "img": ""},
+  {"n": 5, "tier": "Comfort", "price": 400, "note": "Larger room", "img": ""},
+  {"n": 6, "tier": "Comfort", "price": 400, "note": "Larger room", "img": ""},
+  {"n": 7, "tier": "Comfort", "price": 400, "note": "Larger room", "img": ""},
+  {"n": 8, "tier": "Comfort", "price": 400, "note": "Larger room", "img": ""},
+  {"n": 9, "tier": "Deluxe", "price": 450, "note": "Best room", "img": ""},
+  {"n": 10, "tier": "Deluxe", "price": 450, "note": "Best room", "img": ""},
+  {"n": 11, "tier": "Deluxe", "price": 450, "note": "Best room", "img": ""}
+ ]
+}

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Midway Inn Palisades</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07241a;--card:#0d3324;--card2:#124030;--line:#1d5a42;--lime:#8cf06a;--lime-ink:#062414;--text:#eaf6ee;--mute:#9bbdab;--err:#ff9d8a}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Outfit,system-ui,sans-serif;line-height:1.5}
+.wrap{max-width:960px;margin:0 auto;padding:0 18px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 0}
+.logo{font-weight:700;font-size:18px}
+.pill{background:var(--lime);color:var(--lime-ink);border:0;border-radius:999px;padding:12px 22px;font-weight:600;text-decoration:none;display:inline-block}
+.ghost{background:var(--card);color:var(--text);border:1px solid var(--line)}
+.hero{position:relative;overflow:hidden;min-height:420px;display:flex;align-items:flex-end;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:28px;padding:30px 24px}
+.sl{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s}
+.sl.on{opacity:1}
+.hero.has::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,rgba(7,36,26,.92),rgba(7,36,26,.25) 70%)}
+.hc{position:relative;z-index:2}
+.tag{display:inline-block;background:rgba(140,240,106,.18);color:var(--lime);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:500}
+h1{font-size:clamp(32px,8vw,54px);line-height:1.05;margin:14px 0 12px;letter-spacing:-.02em;max-width:12em}
+.hero p{color:#cfe3d6;max-width:32em;margin:0 0 20px;font-size:17px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.rn{position:absolute;z-index:2;top:16px;right:16px;background:rgba(7,36,26,.75);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:600}
+.dots{position:absolute;z-index:2;top:22px;left:24px;display:flex;gap:6px}
+.dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35)}
+.dots i.on{background:var(--lime)}
+h2{font-size:24px;margin:44px 0 14px}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;overflow:hidden}
+.card h3{margin:8px 0 4px;font-size:18px}
+.card p{margin:0;color:var(--mute);font-size:15px}
+.card img{display:block;width:calc(100% + 36px);margin:-18px -18px 12px;aspect-ratio:16/10;object-fit:cover}
+.tiers{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:8px 16px}
+.chip[aria-pressed="true"]{background:var(--lime);color:var(--lime-ink);border-color:var(--lime);font-weight:600}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.room{text-align:left;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:14px}
+.room img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;margin-bottom:8px;display:block}
+.room b{display:block;font-size:17px}
+.room span{color:var(--mute);font-size:14px;display:block}
+.room .pr{color:var(--lime);font-weight:600;margin-top:6px}
+.room[aria-pressed="true"]{border-color:var(--lime);box-shadow:0 0 0 2px var(--lime) inset;background:var(--card2)}
+form{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;display:grid;gap:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+input,select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:13px;font:inherit;width:100%;color-scheme:dark}
+.sum{background:var(--bg);border:1px dashed var(--line);border-radius:16px;padding:14px;color:var(--mute)}
+.tot{font-size:26px;color:var(--lime);font-weight:700}
+.err{color:var(--err);min-height:1.2em;font-size:14px;margin:0}
+.done{display:none;background:var(--card2);border:1px solid var(--lime);border-radius:24px;padding:22px;margin-top:14px}
+.done.show{display:block}
+.done pre{white-space:pre-wrap;font:inherit;color:var(--mute);margin:10px 0 16px}
+footer{padding:40px 0 30px;color:var(--mute);font-size:14px}
+@media (max-width:480px){.g2{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.sl{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo">Midway Inn Palisades</div><a class="pill" href="#book">Book now</a></header>
+
+<section class="hero" id="hero">
+<div class="dots" id="dots"></div><div class="rn" id="rn" hidden></div>
+<div class="hc">
+<span class="tag">11 rooms · from K350 a night</span>
+<h1>Rest well, then stay for the evening.</h1>
+<p>Comfortable rooms, a bar lounge, a shaded waiting area and a place to watch the match, all on one site in Palisades.</p>
+<div class="row"><a class="pill" href="#rooms">See rooms</a><a class="pill ghost" href="#book">Check prices</a></div>
+</div>
+</section>
+
+<h2>What’s on site</h2>
+<div class="feat" id="feat"></div>
+
+<h2 id="rooms">Choose a room</h2>
+<div class="tiers" id="tiers"></div>
+<div class="rooms" id="rooms-grid"></div>
+
+<h2 id="book">Book your stay</h2>
+<form id="f" novalidate>
+<div class="g2">
+<label>Check-in<input type="date" id="in" required></label>
+<label>Check-out<input type="date" id="out" required></label>
+</div>
+<div class="g2">
+<label>Room<select id="room" required></select></label>
+<label>Guests<select id="guests"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+</div>
+<div class="g2">
+<label>Nickname (optional)<input id="name" autocomplete="off" maxlength="20"></label>
+<label>4-digit PIN<input id="pin" inputmode="numeric" maxlength="4" autocomplete="off" required></label>
+</div>
+<p class="sum">No name or phone number needed. You get a booking code. Show the code and your PIN at reception.</p>
+<div class="sum" id="sum">Pick your dates and a room to see the total.</div>
+<p class="err" id="err" role="alert"></p>
+<button class="pill" type="submit">Send booking request</button>
+</form>
+
+<div class="done" id="done" tabindex="-1">
+<h3 style="margin:0">Your booking code</h3>
+<div class="tot" id="code"></div>
+<pre id="msg"></pre>
+<p class="sum">Save this code and your PIN. Sending on WhatsApp shows your number to the lodge. To stay fully private, give the code and PIN by phone or at reception instead.</p>
+<a class="pill" id="wa" target="_blank" rel="noopener">Send on WhatsApp</a>
+</div>
+
+<footer>Midway Inn Palisades · Rooms are confirmed by the lodge after your request.</footer>
+</div>
+
+<script>
+var $ = function(id){return document.getElementById(id);};
+var D = {whatsapp:"", slides:[], features:[], rooms:[]}, ROOMS = [], TIERS = [], filter = "All", picked = null;
+var okImg = function(s){return typeof s === "string" && s.indexOf("images/") === 0;};
+
+fetch("data.json", {cache:"no-cache"}).then(function(r){return r.json();}).then(function(d){D = d;}).catch(function(){}).then(init);
+
+function init(){
+  ROOMS = D.rooms || [];
+  var t = []; ROOMS.forEach(function(r){ if(!t.some(function(x){return x.name===r.tier;})) t.push({name:r.tier,price:r.price}); }); TIERS = t;
+  slider(); features(); renderTiers(); renderRooms(); fillSelect();
+}
+function slider(){
+  var s = (D.slides || []).filter(function(x){return okImg(x.img);});
+  if(!s.length) return;
+  var hero = $("hero"); hero.classList.add("has");
+  var imgs = [], i = 0;
+  s.forEach(function(x, k){
+    var im = document.createElement("img"); im.className = "sl" + (k===0?" on":""); im.src = x.img; im.alt = "Room " + x.room;
+    hero.insertBefore(im, hero.firstChild); imgs.push(im);
+    var d = document.createElement("i"); if(k===0) d.className = "on"; $("dots").appendChild(d);
+  });
+  function show(n){
+    imgs.forEach(function(im, k){ im.classList.toggle("on", k===n); });
+    Array.prototype.forEach.call($("dots").children, function(d, k){ d.classList.toggle("on", k===n); });
+    var r = ROOMS.filter(function(q){return q.n===s[n].room;})[0];
+    $("rn").hidden = false; $("rn").textContent = "Room " + s[n].room + (r ? " · " + r.tier : "");
+  }
+  show(0);
+  if(s.length > 1 && !matchMedia("(prefers-reduced-motion:reduce)").matches) setInterval(function(){ i = (i+1) % s.length; show(i); }, 4500);
+}
+function features(){
+  var box = $("feat"); box.innerHTML = "";
+  (D.features || []).forEach(function(f){
+    var c = document.createElement("div"); c.className = "card";
+    if(okImg(f.img)){ var im = document.createElement("img"); im.src = f.img; im.alt = f.title; im.loading = "lazy"; c.appendChild(im); }
+    var h = document.createElement("h3"); h.textContent = f.title; var p = document.createElement("p"); p.textContent = f.text;
+    c.appendChild(h); c.appendChild(p); box.appendChild(c);
+  });
+}
+function renderTiers(){
+  var box = $("tiers"); box.innerHTML = "";
+  ["All"].concat(TIERS.map(function(t){return t.name;})).forEach(function(n){
+    var t = TIERS.filter(function(x){return x.name===n;})[0];
+    var b = document.createElement("button"); b.className = "chip"; b.type = "button";
+    b.textContent = t ? n + " K" + t.price : "All rooms";
+    b.setAttribute("aria-pressed", String(filter===n));
+    b.onclick = function(){filter = n; renderTiers(); renderRooms();};
+    box.appendChild(b);
+  });
+}
+function renderRooms(){
+  var g = $("rooms-grid"); g.innerHTML = "";
+  ROOMS.filter(function(r){return filter==="All"||r.tier===filter;}).forEach(function(r){
+    var b = document.createElement("button"); b.className = "room"; b.type = "button";
+    b.setAttribute("aria-pressed", String(picked===r.n));
+    if(okImg(r.img)){ var im = document.createElement("img"); im.src = r.img; im.alt = "Room " + r.n; im.loading = "lazy"; b.appendChild(im); }
+    [["b","Room "+r.n],["span",r.tier+" · "+r.note],["div","K"+r.price+" a night","pr"]].forEach(function(x){
+      var e = document.createElement(x[0]); e.textContent = x[1]; if(x[2]) e.className = x[2]; b.appendChild(e);
+    });
+    b.onclick = function(){picked = r.n; $("room").value = r.n; renderRooms(); update(); $("book").scrollIntoView();};
+    g.appendChild(b);
+  });
+}
+function fillSelect(){
+  var s = $("room"); s.innerHTML = "";
+  var o = document.createElement("option"); o.value = ""; o.textContent = "Select a room"; s.appendChild(o);
+  ROOMS.forEach(function(r){ var p = document.createElement("option"); p.value = r.n; p.textContent = "Room "+r.n+" – "+r.tier+" (K"+r.price+")"; s.appendChild(p); });
+  s.onchange = function(){picked = s.value ? Number(s.value) : null; renderRooms(); update();};
+}
+function nights(){ var a = $("in").value, b = $("out").value; return (a&&b) ? Math.round((new Date(b)-new Date(a))/86400000) : 0; }
+function update(){
+  var n = nights(), r = ROOMS.filter(function(x){return x.n===picked;})[0], s = $("sum");
+  if(!r || n<=0){ s.textContent = "Pick your dates and a room to see the total."; return; }
+  s.textContent = "Room "+r.n+" ("+r.tier+") · "+n+" night"+(n>1?"s":"")+" × K"+r.price+" = K"+(n*r.price);
+}
+var today = new Date().toISOString().slice(0,10);
+$("in").min = today; $("out").min = today;
+$("in").onchange = function(){ if($("out").value <= $("in").value){ var d = new Date($("in").value); d.setDate(d.getDate()+1); $("out").value = d.toISOString().slice(0,10);} $("out").min = $("in").value; update(); };
+$("out").onchange = update;
+$("f").onsubmit = function(e){
+  e.preventDefault();
+  var n = nights(), r = ROOMS.filter(function(x){return x.n===picked;})[0], err = $("err");
+  if(n<=0){ err.textContent = "Choose a check-out date after your check-in date."; return; }
+  if(!r){ err.textContent = "Select a room."; return; }
+  if(!/^\d{4}$/.test($("pin").value)){ err.textContent = "Choose a 4-digit PIN. You show it with your booking code."; return; }
+  err.textContent = "";
+  var code = "MIP-" + Array.from({length:5}, function(){return "ABCDEFGHJKLMNPQRSTUVWXYZ23456789".charAt(Math.floor(Math.random()*32));}).join("");
+  var text = "Booking request – Midway Inn Palisades\nCode: "+code+"\nPIN: "+$("pin").value+"\n" +
+    ($("name").value.trim() ? "Nickname: "+$("name").value.trim()+"\n" : "") +
+    "Room: "+r.n+" ("+r.tier+")\nCheck-in: "+$("in").value+"\nCheck-out: "+$("out").value+"\nGuests: "+$("guests").value+"\nTotal: K"+(n*r.price)+" for "+n+" night"+(n>1?"s":"");
+  $("msg").textContent = text; $("code").textContent = code;
+  $("wa").href = "https://wa.me/"+encodeURIComponent(D.whatsapp || "")+"?text="+encodeURIComponent(text);
+  $("done").classList.add("show"); $("done").focus(); $("done").scrollIntoView();
+};
+</script>
+</body>
+</html>

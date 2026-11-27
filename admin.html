@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Midway Inn admin</title>
+<style>
+:root{--bg:#07241a;--card:#0d3324;--line:#1d5a42;--lime:#8cf06a;--ink:#062414;--text:#eaf6ee;--mute:#9bbdab;--err:#ff9d8a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;line-height:1.5}
+.w{max-width:900px;margin:0 auto;padding:18px}
+h1{font-size:24px}h2{margin:34px 0 10px;font-size:20px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+label{display:grid;gap:5px;font-size:14px;color:var(--mute)}
+input,select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;width:100%}
+button{background:var(--lime);color:var(--ink);border:0;border-radius:999px;padding:11px 20px;font:inherit;font-weight:600;cursor:pointer}
+button.g{background:var(--card);color:var(--text);border:1px solid var(--line)}
+img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--bg)}
+#st{position:sticky;bottom:0;background:var(--bg);padding:12px 0;color:var(--mute)}
+.bad{color:var(--err)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>Midway Inn admin</h1>
+<div id="login">
+<p style="color:var(--mute)">Connect to your GitHub repository. Your token stays in this browser tab only and is never saved to the site.</p>
+<div class="box">
+<label>GitHub username<input id="o" autocomplete="off"></label>
+<label>Repository<input id="r" value="midway-inn" autocomplete="off"></label>
+<label>Branch<input id="b" value="main" autocomplete="off"></label>
+<label>Access token<input id="t" type="password" autocomplete="off"></label>
+<button id="go" type="button">Connect</button>
+</div>
+</div>
+<div id="app" hidden>
+<h2>Hero slideshow</h2>
+<div id="sl"></div>
+<div class="box"><label>New slide photo<input id="addsl" type="file" accept="image/*"></label><label>Room shown<select id="slroom"></select></label></div>
+<h2>What’s on site</h2>
+<div id="ft"></div>
+<h2>Rooms and prices</h2>
+<div id="rm"></div>
+<h2>Contact</h2>
+<div class="box"><label>WhatsApp number (country code, digits only)<input id="wa"></label></div>
+<div id="st" role="status"></div>
+<button id="save" type="button">Save and publish</button>
+</div>
+</div>
+<script>
+var $=function(i){return document.getElementById(i);};
+var S={}, D=null, pend={}, prev={};
+function say(m,bad){var s=$('st');s.textContent=m;s.className=bad?'bad':'';}
+function api(path,method,body){
+  var u='https://api.github.com/repos/'+S.o+'/'+S.r+'/contents/'+path+(method?'':'?ref='+encodeURIComponent(S.b));
+  return fetch(u,{method:method||'GET',headers:{Authorization:'Bearer '+S.t,Accept:'application/vnd.github+json'},body:body?JSON.stringify(body):undefined})
+   .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.message||r.status);return j;});});
+}
+function utf8(s){return btoa(unescape(encodeURIComponent(s)));}
+function dec(b64){return decodeURIComponent(escape(atob(b64.replace(/\n/g,''))));}
+$('go').onclick=function(){
+  S={o:$('o').value.trim(),r:$('r').value.trim(),b:$('b').value.trim()||'main',t:$('t').value.trim()};
+  api('data.json').then(function(j){
+    D=JSON.parse(dec(j.content)); sessionStorage.setItem('mip',JSON.stringify(S));
+    $('login').hidden=true;$('app').hidden=false;draw();
+  }).catch(function(e){alert('Could not connect: '+e.message+'. Check the username, repository, branch and token.');});
+};
+// compress to a web-friendly jpeg (max 1400px wide)
+function shrink(file){
+  return new Promise(function(res,rej){
+    var im=new Image(),u=URL.createObjectURL(file);
+    im.onload=function(){var k=Math.min(1,1400/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.82));};
+    im.onerror=function(){rej(new Error('Not an image'));};im.src=u;
+  });
+}
+function addImg(file,tag){
+  return shrink(file).then(function(d){var p='images/'+tag+'-'+Date.now()+'.jpg';pend[p]=d.split(',')[1];prev[p]=d;return p;});
+}
+function src(p){return prev[p]||p;}
+function field(label,val,type,fn){
+  var l=document.createElement('label');l.textContent=label;
+  var i=document.createElement('input');i.type=type||'text';i.value=val;i.oninput=function(){fn(type==='number'?Number(i.value):i.value);};
+  l.appendChild(i);return l;
+}
+function photo(label,obj,key,tag){
+  var l=document.createElement('label');l.textContent=label;
+  var f=document.createElement('input');f.type='file';f.accept='image/*';
+  f.onchange=function(){if(!f.files[0])return;addImg(f.files[0],tag).then(function(p){obj[key]=p;draw();say('Photo added. Press Save and publish.');}).catch(function(e){say(e.message,1);});};
+  l.appendChild(f);return l;
+}
+function thumb(p){var d=document.createElement('div');if(p){var i=document.createElement('img');i.src=src(p);d.appendChild(i);}return d;}
+function draw(){
+  var sr=$('slroom');sr.innerHTML='';D.rooms.forEach(function(r){var o=document.createElement('option');o.value=r.n;o.textContent='Room '+r.n;sr.appendChild(o);});
+  var sl=$('sl');sl.innerHTML='';
+  D.slides.forEach(function(s,k){
+    var b=document.createElement('div');b.className='box';b.appendChild(thumb(s.img));
+    var l=document.createElement('label');l.textContent='Room shown';var sel=document.createElement('select');
+    D.rooms.forEach(function(r){var o=document.createElement('option');o.value=r.n;o.textContent='Room '+r.n;sel.appendChild(o);});
+    sel.value=s.room;sel.onchange=function(){s.room=Number(sel.value);};l.appendChild(sel);b.appendChild(l);
+    var up=document.createElement('button');up.className='g';up.type='button';up.textContent='Move earlier';up.onclick=function(){if(k>0){var t=D.slides[k-1];D.slides[k-1]=s;D.slides[k]=t;draw();}};
+    var rm=document.createElement('button');rm.className='g';rm.type='button';rm.textContent='Remove';rm.onclick=function(){D.slides.splice(k,1);draw();};
+    b.appendChild(up);b.appendChild(rm);sl.appendChild(b);
+  });
+  var ft=$('ft');ft.innerHTML='';
+  D.features.forEach(function(f){var b=document.createElement('div');b.className='box';b.appendChild(thumb(f.img));
+    b.appendChild(field('Title',f.title,'text',function(v){f.title=v;}));b.appendChild(field('Text',f.text,'text',function(v){f.text=v;}));
+    b.appendChild(photo('Photo',f,'img','feat'));ft.appendChild(b);});
+  var rm=$('rm');rm.innerHTML='';
+  D.rooms.forEach(function(r){var b=document.createElement('div');b.className='box';b.appendChild(thumb(r.img));
+    var h=document.createElement('b');h.textContent='Room '+r.n;b.appendChild(h);
+    b.appendChild(field('Type',r.tier,'text',function(v){r.tier=v;}));b.appendChild(field('Price (K)',r.price,'number',function(v){r.price=v;}));
+    b.appendChild(field('Note',r.note,'text',function(v){r.note=v;}));b.appendChild(photo('Photo',r,'img','room'+r.n));rm.appendChild(b);});
+  $('wa').value=D.whatsapp||'';
+}
+$('wa').oninput=function(){D.whatsapp=$('wa').value.replace(/\D/g,'');};
+$('addsl').onchange=function(){
+  var f=this.files[0];if(!f)return;var room=Number($('slroom').value);
+  addImg(f,'slide').then(function(p){D.slides.push({img:p,room:room});draw();say('Slide added. Press Save and publish.');}).catch(function(e){say(e.message,1);});
+  this.value='';
+};
+$('save').onclick=async function(){
+  try{
+    var names=Object.keys(pend),n=0;
+    for(var p of names){say('Uploading photo '+(++n)+' of '+names.length+'…');
+      await api(p,'PUT',{message:'Add '+p,content:pend[p],branch:S.b});delete pend[p];}
+    say('Saving changes…');
+    var cur=await api('data.json');
+    await api('data.json','PUT',{message:'Update site content',content:utf8(JSON.stringify(D,null,1)),sha:cur.sha,branch:S.b});
+    say('Saved. The live site updates in about a minute.');
+  }catch(e){say('Save failed: '+e.message,1);}
+};
+</script>
+</body>
+</html>
