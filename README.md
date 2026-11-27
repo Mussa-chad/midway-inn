@@ -31,3 +31,13 @@ Your site appears at https://YOUR-USERNAME.github.io/midway-inn/ after about a m
 2. Open https://midway-inn.vercel.app/admin.html. There is no separate admin password: connect with GitHub username `Mussa-chad`, repository `midway-inn`, branch `main`, and the token you created.
 3. Add hero slides, change prices, upload photos, then Save and publish.
 Keep the token private. Admin saves commit changes to GitHub; before editing files in VS Code again, run `git pull`.
+
+## 5. Enable booking requests and shared room availability
+The booking form uses Supabase to save requests and share confirmed room availability between visitors.
+
+1. Create a Supabase project and open its SQL Editor. Run the contents of `supabase-setup.sql`.
+2. In Project Settings > API, copy the Project URL and the `anon`/publishable public key (never use the `service_role` secret).
+3. Open the admin page, connect as above, enter the Supabase URL and public key under **Booking availability**, then press **Save and publish**.
+4. In Supabase Table Editor, open `bookings` to review requests. Change a request's `status` from `pending` to `confirmed` or `rejected`. Overlapping confirmed dates for the same room are prevented by the database. A room becomes available again on its checkout date.
+
+Submitting the form saves a pending request and opens WhatsApp with its nickname, booking code, room, dates, guests, and total prefilled. The guest must tap **Send** in WhatsApp. The private PIN is not included in the message. Only confirmed bookings block room selection.

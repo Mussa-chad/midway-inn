@@ -45,6 +45,12 @@ img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:v
 <div id="rm"></div>
 <h2>Contact</h2>
 <div class="box"><label>WhatsApp number (country code, digits only)<input id="wa"></label></div>
+<h2>Booking availability</h2>
+<p style="color:var(--mute)">Use the Supabase project URL and public anon key only. Never put a service-role key on this site.</p>
+<div class="box">
+<label>Supabase project URL<input id="supabase-url" type="url" autocomplete="off"></label>
+<label>Supabase anon/public key<input id="supabase-key" autocomplete="off"></label>
+</div>
 <div id="st" role="status"></div>
 <button id="save" type="button">Save and publish</button>
 </div>
@@ -113,8 +119,12 @@ function draw(){
     b.appendChild(field('Type',r.tier,'text',function(v){r.tier=v;}));b.appendChild(field('Price (K)',r.price,'number',function(v){r.price=v;}));
     b.appendChild(field('Note',r.note,'text',function(v){r.note=v;}));b.appendChild(photo('Photo',r,'img','room'+r.n));rm.appendChild(b);});
   $('wa').value=D.whatsapp||'';
+  $('supabase-url').value=D.supabaseUrl||'';
+  $('supabase-key').value=D.supabaseAnonKey||'';
 }
 $('wa').oninput=function(){D.whatsapp=$('wa').value.replace(/\D/g,'');};
+$('supabase-url').oninput=function(){D.supabaseUrl=$('supabase-url').value.trim().replace(/\/+$/,'');};
+$('supabase-key').oninput=function(){D.supabaseAnonKey=$('supabase-key').value.trim();};
 $('addsl').onchange=function(){
   var f=this.files[0];if(!f)return;var room=Number($('slroom').value);
   addImg(f,'slide').then(function(p){D.slides.push({img:p,room:room});draw();say('Slide added. Press Save and publish.');}).catch(function(e){say(e.message,1);});

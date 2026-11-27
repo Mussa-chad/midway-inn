@@ -47,6 +47,8 @@ h2{font-size:24px;margin:44px 0 14px}
 .room span{color:var(--mute);font-size:14px;display:block}
 .room .pr{color:var(--lime);font-weight:600;margin-top:6px}
 .room[aria-pressed="true"]{border-color:var(--lime);box-shadow:0 0 0 2px var(--lime) inset;background:var(--card2)}
+.room:disabled{opacity:.62;cursor:not-allowed}
+.room .availability{color:var(--err);font-weight:600;margin-top:6px}
 form{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;display:grid;gap:14px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
@@ -80,6 +82,7 @@ footer{padding:40px 0 30px;color:var(--mute);font-size:14px}
 <div class="feat" id="feat"></div>
 
 <h2 id="rooms">Choose a room</h2>
+<p id="availability" class="err" role="status">Checking room availability…</p>
 <div class="tiers" id="tiers"></div>
 <div class="rooms" id="rooms-grid"></div>
 
@@ -97,18 +100,18 @@ footer{padding:40px 0 30px;color:var(--mute);font-size:14px}
 <label>Nickname (optional)<input id="name" autocomplete="off" maxlength="20"></label>
 <label>4-digit PIN<input id="pin" inputmode="numeric" maxlength="4" autocomplete="off" required></label>
 </div>
-<p class="sum">No name or phone number needed. You get a booking code. Show the code and your PIN at reception.</p>
+<p class="sum">A booking request is pending until the lodge confirms it. Your PIN stays private; show it with your booking code at reception.</p>
 <div class="sum" id="sum">Pick your dates and a room to see the total.</div>
 <p class="err" id="err" role="alert"></p>
-<button class="pill" type="submit">Send booking request</button>
+<button class="pill" id="submit" type="submit">Send booking request</button>
 </form>
 
 <div class="done" id="done" tabindex="-1">
 <h3 style="margin:0">Your booking code</h3>
 <div class="tot" id="code"></div>
 <pre id="msg"></pre>
-<p class="sum">Save this code and your PIN. Sending on WhatsApp shows your number to the lodge. To stay fully private, give the code and PIN by phone or at reception instead.</p>
-<a class="pill" id="wa" target="_blank" rel="noopener">Send on WhatsApp</a>
+<p class="sum">Your request is pending until confirmed by the lodge. WhatsApp opens with your request ready; tap Send there. Your phone number will be visible to the lodge. Your PIN is not included in the WhatsApp message.</p>
+<a class="pill" id="wa" target="_blank" rel="noopener">Open WhatsApp message</a>
 </div>
 
 <footer>Midway Inn Palisades · Rooms are confirmed by the lodge after your request.</footer>
@@ -117,14 +120,21 @@ footer{padding:40px 0 30px;color:var(--mute);font-size:14px}
 <script>
 var $ = function(id){return document.getElementById(id);};
 var D = {whatsapp:"", slides:[], features:[], rooms:[]}, ROOMS = [], TIERS = [], filter = "All", picked = null;
+var bookings = [], availabilityReady = false, availabilityError = "";
 var okImg = function(s){return typeof s === "string" && s.indexOf("images/") === 0;};
 
-fetch("data.json", {cache:"no-cache"}).then(function(r){return r.json();}).then(function(d){D = d;}).catch(function(){}).then(init);
+fetch("data.json", {cache:"no-cache"}).then(function(r){
+  if(!r.ok) throw new Error("Could not load site data ("+r.status+").");
+  return r.json();
+}).then(function(d){D = d; init();}).catch(function(e){
+  $("err").textContent = e.message;
+  $("availability").textContent = "Room availability could not be loaded.";
+});
 
 function init(){
   ROOMS = D.rooms || [];
   var t = []; ROOMS.forEach(function(r){ if(!t.some(function(x){return x.name===r.tier;})) t.push({name:r.tier,price:r.price}); }); TIERS = t;
-  slider(); features(); renderTiers(); renderRooms(); fillSelect();
+  slider(); features(); renderTiers(); renderRooms(); fillSelect(); loadAvailability();
 }
 function slider(){
   var s = (D.slides || []).filter(function(x){return okImg(x.img);});
@@ -169,20 +179,63 @@ function renderRooms(){
   var g = $("rooms-grid"); g.innerHTML = "";
   ROOMS.filter(function(r){return filter==="All"||r.tier===filter;}).forEach(function(r){
     var b = document.createElement("button"); b.className = "room"; b.type = "button";
+    var booked = isBooked(r.n);
+    b.disabled = !availabilityReady || booked;
     b.setAttribute("aria-pressed", String(picked===r.n));
     if(okImg(r.img)){ var im = document.createElement("img"); im.src = r.img; im.alt = "Room " + r.n; im.loading = "lazy"; b.appendChild(im); }
     [["b","Room "+r.n],["span",r.tier+" · "+r.note],["div","K"+r.price+" a night","pr"]].forEach(function(x){
       var e = document.createElement(x[0]); e.textContent = x[1]; if(x[2]) e.className = x[2]; b.appendChild(e);
     });
+    if(booked){ var state = document.createElement("span"); state.className = "availability"; state.textContent = "Booked for these dates"; b.appendChild(state); }
     b.onclick = function(){picked = r.n; $("room").value = r.n; renderRooms(); update(); $("book").scrollIntoView();};
     g.appendChild(b);
   });
 }
 function fillSelect(){
-  var s = $("room"); s.innerHTML = "";
+  var s = $("room"), selected = picked; s.innerHTML = "";
   var o = document.createElement("option"); o.value = ""; o.textContent = "Select a room"; s.appendChild(o);
-  ROOMS.forEach(function(r){ var p = document.createElement("option"); p.value = r.n; p.textContent = "Room "+r.n+" – "+r.tier+" (K"+r.price+")"; s.appendChild(p); });
+  ROOMS.forEach(function(r){
+    var p = document.createElement("option"); p.value = r.n;
+    p.disabled = !availabilityReady || isBooked(r.n);
+    p.textContent = "Room "+r.n+" – "+r.tier+" (K"+r.price+")"+(isBooked(r.n)?" · BOOKED":"");
+    s.appendChild(p);
+  });
+  s.value = selected || "";
   s.onchange = function(){picked = s.value ? Number(s.value) : null; renderRooms(); update();};
+}
+function isBooked(room){
+  if(!availabilityReady || !$("in").value || !$("out").value || $("out").value <= $("in").value) return false;
+  return bookings.some(function(b){return Number(b.room_number)===Number(room) && b.check_in<$("out").value && b.check_out>$("in").value;});
+}
+function refreshAvailabilityUI(){
+  if(picked && isBooked(picked)){picked=null;}
+  renderRooms(); fillSelect(); update();
+}
+function loadAvailability(){
+  var url = (D.supabaseUrl||"").trim().replace(/\/+$/,""), key = (D.supabaseAnonKey||"").trim();
+  if(!url || !key){
+    availabilityError = "Shared booking database is not configured. Contact the lodge to check availability.";
+    $("availability").textContent = availabilityError;
+    renderRooms(); fillSelect();
+    return;
+  }
+  fetch(url+"/rest/v1/rpc/get_confirmed_bookings",{
+    method:"POST",
+    headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json"},
+    body:"{}"
+  }).then(function(r){
+    if(!r.ok) throw new Error("Availability lookup failed ("+r.status+").");
+    return r.json();
+  }).then(function(rows){
+    if(!Array.isArray(rows)) throw new Error("Availability response was invalid.");
+    bookings=rows; availabilityReady=true; availabilityError="";
+    $("availability").textContent="Availability is current. Rooms are only blocked after lodge confirmation.";
+    refreshAvailabilityUI();
+  }).catch(function(e){
+    availabilityError="Could not check room availability: "+e.message;
+    $("availability").textContent=availabilityError;
+    renderRooms(); fillSelect();
+  });
 }
 function nights(){ var a = $("in").value, b = $("out").value; return (a&&b) ? Math.round((new Date(b)-new Date(a))/86400000) : 0; }
 function update(){
@@ -192,22 +245,47 @@ function update(){
 }
 var today = new Date().toISOString().slice(0,10);
 $("in").min = today; $("out").min = today;
-$("in").onchange = function(){ if($("out").value <= $("in").value){ var d = new Date($("in").value); d.setDate(d.getDate()+1); $("out").value = d.toISOString().slice(0,10);} $("out").min = $("in").value; update(); };
-$("out").onchange = update;
+$("in").onchange = function(){ if($("out").value <= $("in").value){ var d = new Date($("in").value); d.setDate(d.getDate()+1); $("out").value = d.toISOString().slice(0,10);} $("out").min = $("in").value; refreshAvailabilityUI(); };
+$("out").onchange = refreshAvailabilityUI;
 $("f").onsubmit = function(e){
   e.preventDefault();
   var n = nights(), r = ROOMS.filter(function(x){return x.n===picked;})[0], err = $("err");
   if(n<=0){ err.textContent = "Choose a check-out date after your check-in date."; return; }
+  if(!availabilityReady){ err.textContent = availabilityError || "Room availability is not ready. Try again shortly."; return; }
   if(!r){ err.textContent = "Select a room."; return; }
+  if(isBooked(r.n)){ err.textContent = "That room is booked for those dates. Choose another room or dates."; refreshAvailabilityUI(); return; }
   if(!/^\d{4}$/.test($("pin").value)){ err.textContent = "Choose a 4-digit PIN. You show it with your booking code."; return; }
+  var phone = String(D.whatsapp||"").replace(/\D/g,"");
+  if(!/^\d{8,15}$/.test(phone)){ err.textContent = "The lodge WhatsApp number is not configured correctly. Contact the lodge."; return; }
   err.textContent = "";
   var code = "MIP-" + Array.from({length:5}, function(){return "ABCDEFGHJKLMNPQRSTUVWXYZ23456789".charAt(Math.floor(Math.random()*32));}).join("");
-  var text = "Booking request – Midway Inn Palisades\nCode: "+code+"\nPIN: "+$("pin").value+"\n" +
+  var message = "Booking request – Midway Inn Palisades\nCode: "+code+"\n" +
     ($("name").value.trim() ? "Nickname: "+$("name").value.trim()+"\n" : "") +
     "Room: "+r.n+" ("+r.tier+")\nCheck-in: "+$("in").value+"\nCheck-out: "+$("out").value+"\nGuests: "+$("guests").value+"\nTotal: K"+(n*r.price)+" for "+n+" night"+(n>1?"s":"");
-  $("msg").textContent = text; $("code").textContent = code;
-  $("wa").href = "https://wa.me/"+encodeURIComponent(D.whatsapp || "")+"?text="+encodeURIComponent(text);
-  $("done").classList.add("show"); $("done").focus(); $("done").scrollIntoView();
+  $("submit").disabled=true;
+  var waWindow=window.open("about:blank","_blank");
+  fetch((D.supabaseUrl||"").trim().replace(/\/+$/,"")+"/rest/v1/bookings",{
+    method:"POST",
+    headers:{apikey:(D.supabaseAnonKey||"").trim(),Authorization:"Bearer "+(D.supabaseAnonKey||"").trim(),"Content-Type":"application/json",Prefer:"return=minimal"},
+    body:JSON.stringify({
+      booking_code:code,nickname:$("name").value.trim(),pin:$("pin").value,room_number:r.n,
+      check_in:$("in").value,check_out:$("out").value,guests:Number($("guests").value),
+      total:n*r.price,status:"pending"
+    })
+  }).then(function(response){
+    if(!response.ok) return response.json().then(function(j){throw new Error(j.message||j.details||"Booking request could not be saved ("+response.status+").");},function(){throw new Error("Booking request could not be saved ("+response.status+").");});
+    $("msg").textContent=message; $("code").textContent=code;
+    $("wa").href="https://wa.me/"+phone+"?text="+encodeURIComponent(message);
+    $("done").classList.add("show");
+    if(waWindow&&!waWindow.closed){waWindow.location.href=$("wa").href;}
+    else{window.location.href=$("wa").href;}
+    $("done").focus(); $("done").scrollIntoView();
+  }).catch(function(error){
+    if(waWindow) waWindow.close();
+    err.textContent="Booking request failed: "+error.message;
+  }).then(function(){
+    $("submit").disabled=false;
+  });
 };
 </script>
 </body>
