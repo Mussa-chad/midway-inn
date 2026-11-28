@@ -1,25 +1,126 @@
 {
  "whatsapp": "260976723705",
- "supabaseUrl": "https://qjfqpggctdndcvxmgbvc.supabase.co",
- "supabaseAnonKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFqZnFwZ2djdGRuZGN2eG1nYnZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NDc4NDcsImV4cCI6MjExMTMyMzg0N30.q9dBuB-VFQKka44Rduma217IeQYorwV22_6uFOJKLE0",
- "slides": [],
+ "slides": [
+  {
+   "img": "images/slide-1795845492164.jpg",
+   "room": 1
+  },
+  {
+   "img": "images/slide-1795845500726.jpg",
+   "room": 2
+  },
+  {
+   "img": "images/slide-1795845507848.jpg",
+   "room": 3
+  },
+  {
+   "img": "images/slide-1795845515984.jpg",
+   "room": 4
+  },
+  {
+   "img": "images/slide-1795845524391.jpg",
+   "room": 5
+  }
+ ],
  "features": [
-  {"title": "11 rooms", "text": "Three price levels, K350 to K450 a night.", "img": ""},
-  {"title": "Bar lounge", "text": "Cold drinks and music for guests and visitors.", "img": ""},
-  {"title": "Outside waiting area", "text": "Meet friends or wait for your ride in the open air.", "img": ""},
-  {"title": "Soccer viewing area", "text": "Watch live matches with a drink in hand.", "img": ""}
+  {
+   "title": "11 rooms",
+   "text": "Three price levels, K350 to K450 a night.",
+   "img": ""
+  },
+  {
+   "title": "Bar lounge",
+   "text": "Cold drinks and music for guests and visitors.",
+   "img": ""
+  },
+  {
+   "title": "Outside waiting area",
+   "text": "Meet friends or wait for your ride in the open air.",
+   "img": ""
+  },
+  {
+   "title": "Soccer viewing area",
+   "text": "Watch live matches with a drink in hand.",
+   "img": ""
+  }
  ],
  "rooms": [
-  {"n": 1, "tier": "Standard", "price": 350, "note": "Double bed", "img": ""},
-  {"n": 2, "tier": "Standard", "price": 350, "note": "Double bed", "img": ""},
-  {"n": 3, "tier": "Standard", "price": 350, "note": "Double bed", "img": ""},
-  {"n": 4, "tier": "Standard", "price": 350, "note": "Double bed", "img": ""},
-  {"n": 5, "tier": "Comfort", "price": 400, "note": "Larger room", "img": ""},
-  {"n": 6, "tier": "Comfort", "price": 400, "note": "Larger room", "img": ""},
-  {"n": 7, "tier": "Comfort", "price": 400, "note": "Larger room", "img": ""},
-  {"n": 8, "tier": "Comfort", "price": 400, "note": "Larger room", "img": ""},
-  {"n": 9, "tier": "Deluxe", "price": 450, "note": "Best room", "img": ""},
-  {"n": 10, "tier": "Deluxe", "price": 450, "note": "Best room", "img": ""},
-  {"n": 11, "tier": "Deluxe", "price": 450, "note": "Best room", "img": ""}
+  {
+   "n": 1,
+   "tier": "Standard",
+   "price": 350,
+   "note": "Double bed",
+   "img": ""
+  },
+  {
+   "n": 2,
+   "tier": "Standard",
+   "price": 350,
+   "note": "Double bed",
+   "img": ""
+  },
+  {
+   "n": 3,
+   "tier": "Standard",
+   "price": 350,
+   "note": "Double bed",
+   "img": ""
+  },
+  {
+   "n": 4,
+   "tier": "Standard",
+   "price": 350,
+   "note": "Double bed",
+   "img": ""
+  },
+  {
+   "n": 5,
+   "tier": "Comfort",
+   "price": 400,
+   "note": "Larger room",
+   "img": ""
+  },
+  {
+   "n": 6,
+   "tier": "Comfort",
+   "price": 400,
+   "note": "Larger room",
+   "img": ""
+  },
+  {
+   "n": 7,
+   "tier": "Comfort",
+   "price": 400,
+   "note": "Larger room",
+   "img": ""
+  },
+  {
+   "n": 8,
+   "tier": "Comfort",
+   "price": 400,
+   "note": "Larger room",
+   "img": ""
+  },
+  {
+   "n": 9,
+   "tier": "Deluxe",
+   "price": 450,
+   "note": "Best room",
+   "img": ""
+  },
+  {
+   "n": 10,
+   "tier": "Deluxe",
+   "price": 450,
+   "note": "Best room",
+   "img": ""
+  },
+  {
+   "n": 11,
+   "tier": "Deluxe",
+   "price": 450,
+   "note": "Best room",
+   "img": ""
+  }
  ]
 }
