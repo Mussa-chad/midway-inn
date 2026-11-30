@@ -127,6 +127,7 @@ fetch("data.json", {cache:"no-cache"}).then(function(r){
   if(!r.ok) throw new Error("Could not load site data ("+r.status+").");
   return r.json();
 }).then(function(d){
+  d.supabaseUrl = d.supabaseUrl || "https://qjfqpggctdndcvxmgbvc.supabase.co"; d.supabaseAnonKey = d.supabaseAnonKey || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFqZnFwZ2djdGRuZGN2eG1nYnZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NDc4NDcsImV4cCI6MjExMTMyMzg0N30.q9dBuB-VFQKka44Rduma217IeQYorwV22_6uFOJKLE0";
   D = d;
   var u = (d.supabaseUrl||"").trim().replace(/\/+$/,""), k = (d.supabaseAnonKey||"").trim();
   if(!u || !k) return;
