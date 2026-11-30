@@ -1,146 +1,35 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Midway Inn admin</title>
-<style>
-:root{--bg:#07241a;--card:#0d3324;--line:#1d5a42;--lime:#8cf06a;--ink:#062414;--text:#eaf6ee;--mute:#9bbdab;--err:#ff9d8a}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;line-height:1.5}
-.w{max-width:900px;margin:0 auto;padding:18px}
-h1{font-size:24px}h2{margin:34px 0 10px;font-size:20px}
-.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
-label{display:grid;gap:5px;font-size:14px;color:var(--mute)}
-input,select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;width:100%}
-button{background:var(--lime);color:var(--ink);border:0;border-radius:999px;padding:11px 20px;font:inherit;font-weight:600;cursor:pointer}
-button.g{background:var(--card);color:var(--text);border:1px solid var(--line)}
-img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--bg)}
-#st{position:sticky;bottom:0;background:var(--bg);padding:12px 0;color:var(--mute)}
-.bad{color:var(--err)}
-[hidden]{display:none!important}
-</style>
-</head>
-<body>
-<div class="w">
-<h1>Midway Inn admin</h1>
-<div id="login">
-<p style="color:var(--mute)">Connect to your GitHub repository. Your token stays in this browser tab only and is never saved to the site.</p>
-<div class="box">
-<label>GitHub username<input id="o" autocomplete="off"></label>
-<label>Repository<input id="r" value="midway-inn" autocomplete="off"></label>
-<label>Branch<input id="b" value="main" autocomplete="off"></label>
-<label>Access token<input id="t" type="password" autocomplete="off"></label>
-<button id="go" type="button">Connect</button>
-</div>
-</div>
-<div id="app" hidden>
-<h2>Hero slideshow</h2>
-<div id="sl"></div>
-<div class="box"><label>New slide photo<input id="addsl" type="file" accept="image/*"></label><label>Room shown<select id="slroom"></select></label></div>
-<h2>What’s on site</h2>
-<div id="ft"></div>
-<h2>Rooms and prices</h2>
-<div id="rm"></div>
-<h2>Contact</h2>
-<div class="box"><label>WhatsApp number (country code, digits only)<input id="wa"></label></div>
-<h2>Booking availability</h2>
-<p style="color:var(--mute)">Use the Supabase project URL and public anon key only. Never put a service-role key on this site.</p>
-<div class="box">
-<label>Supabase project URL<input id="supabase-url" type="url" autocomplete="off"></label>
-<label>Supabase anon/public key<input id="supabase-key" autocomplete="off"></label>
-</div>
-<div id="st" role="status"></div>
-<button id="save" type="button">Save and publish</button>
-</div>
-</div>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Midway Inn · Owner area</title>
+<style>:root{--bg:#0b2118;--card:#102c20;--line:#1e4231;--tx:#eaf5ee;--mu:#9bb8a8;--lime:#8cf56a;--ink:#06180f;--red:#ff8a80}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,sans-serif}main{max-width:760px;margin:0 auto;padding:18px}
+h1{font-size:22px;margin:6px 0 14px}h2{font-size:18px;margin:18px 0 8px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+label{display:block;font-size:13px;color:var(--mu);margin:8px 0 3px}input,select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:#0a1c14;color:var(--tx);font:inherit}
+button{background:var(--lime);color:var(--ink);border:0;border-radius:999px;padding:11px 18px;font:inherit;font-weight:600;cursor:pointer}button.alt{background:transparent;color:var(--tx);border:1px solid var(--line)}button.bad{background:transparent;color:var(--red);border:1px solid var(--red)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.tabs button{background:transparent;color:var(--tx);border:1px solid var(--line)}.tabs button.on{background:var(--lime);color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 120px}.row>button{flex:0 0 auto}#msg{min-height:22px;margin:10px 0;font-weight:600}.ok{color:var(--lime)}.no{color:var(--red)}.mu{color:var(--mu);font-size:14px}img.th{width:100%;max-height:150px;object-fit:cover;border-radius:10px;margin-top:6px}[hidden]{display:none!important}</style></head><body><main>
+<h1>Midway Inn · Owner area</h1><div id="msg" role="status"></div>
+<section id="login" class="card" hidden><h2>Sign in</h2><label>Email</label><input id="em" type="email" autocomplete="username"><label>Password</label><input id="pw" type="password" autocomplete="current-password"><p><button id="go">Sign in</button></p></section>
+<section id="app" hidden><div class="row"><div class="tabs" id="tabs"></div><button class="alt" id="out">Sign out</button></div><div id="view"></div></section>
 <script>
-var $=function(i){return document.getElementById(i);};
-var S={}, D=null, pend={}, prev={};
-function say(m,bad){var s=$('st');s.textContent=m;s.className=bad?'bad':'';}
-function api(path,method,body){
-  var u='https://api.github.com/repos/'+S.o+'/'+S.r+'/contents/'+path+(method?'':'?ref='+encodeURIComponent(S.b));
-  return fetch(u,{method:method||'GET',headers:{Authorization:'Bearer '+S.t,Accept:'application/vnd.github+json'},body:body?JSON.stringify(body):undefined})
-   .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.message||r.status);return j;});});
-}
-function utf8(s){return btoa(unescape(encodeURIComponent(s)));}
-function dec(b64){return decodeURIComponent(escape(atob(b64.replace(/\n/g,''))));}
-$('go').onclick=function(){
-  S={o:$('o').value.trim(),r:$('r').value.trim(),b:$('b').value.trim()||'main',t:$('t').value.trim()};
-  api('data.json').then(function(j){
-    D=JSON.parse(dec(j.content)); sessionStorage.setItem('mip',JSON.stringify(S));
-    $('login').hidden=true;$('app').hidden=false;draw();
-  }).catch(function(e){alert('Could not connect: '+e.message+'. Check the username, repository, branch and token.');});
-};
-// compress to a web-friendly jpeg (max 1400px wide)
-function shrink(file){
-  return new Promise(function(res,rej){
-    var im=new Image(),u=URL.createObjectURL(file);
-    im.onload=function(){var k=Math.min(1,1400/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.82));};
-    im.onerror=function(){rej(new Error('Not an image'));};im.src=u;
-  });
-}
-function addImg(file,tag){
-  return shrink(file).then(function(d){var p='images/'+tag+'-'+Date.now()+'.jpg';pend[p]=d.split(',')[1];prev[p]=d;return p;});
-}
-function src(p){return prev[p]||p;}
-function field(label,val,type,fn){
-  var l=document.createElement('label');l.textContent=label;
-  var i=document.createElement('input');i.type=type||'text';i.value=val;i.oninput=function(){fn(type==='number'?Number(i.value):i.value);};
-  l.appendChild(i);return l;
-}
-function photo(label,obj,key,tag){
-  var l=document.createElement('label');l.textContent=label;
-  var f=document.createElement('input');f.type='file';f.accept='image/*';
-  f.onchange=function(){if(!f.files[0])return;addImg(f.files[0],tag).then(function(p){obj[key]=p;draw();say('Photo added. Press Save and publish.');}).catch(function(e){say(e.message,1);});};
-  l.appendChild(f);return l;
-}
-function thumb(p){var d=document.createElement('div');if(p){var i=document.createElement('img');i.src=src(p);d.appendChild(i);}return d;}
-function draw(){
-  var sr=$('slroom');sr.innerHTML='';D.rooms.forEach(function(r){var o=document.createElement('option');o.value=r.n;o.textContent='Room '+r.n;sr.appendChild(o);});
-  var sl=$('sl');sl.innerHTML='';
-  D.slides.forEach(function(s,k){
-    var b=document.createElement('div');b.className='box';b.appendChild(thumb(s.img));
-    var l=document.createElement('label');l.textContent='Room shown';var sel=document.createElement('select');
-    D.rooms.forEach(function(r){var o=document.createElement('option');o.value=r.n;o.textContent='Room '+r.n;sel.appendChild(o);});
-    sel.value=s.room;sel.onchange=function(){s.room=Number(sel.value);};l.appendChild(sel);b.appendChild(l);
-    var up=document.createElement('button');up.className='g';up.type='button';up.textContent='Move earlier';up.onclick=function(){if(k>0){var t=D.slides[k-1];D.slides[k-1]=s;D.slides[k]=t;draw();}};
-    var rm=document.createElement('button');rm.className='g';rm.type='button';rm.textContent='Remove';rm.onclick=function(){D.slides.splice(k,1);draw();};
-    b.appendChild(up);b.appendChild(rm);sl.appendChild(b);
-  });
-  var ft=$('ft');ft.innerHTML='';
-  D.features.forEach(function(f){var b=document.createElement('div');b.className='box';b.appendChild(thumb(f.img));
-    b.appendChild(field('Title',f.title,'text',function(v){f.title=v;}));b.appendChild(field('Text',f.text,'text',function(v){f.text=v;}));
-    b.appendChild(photo('Photo',f,'img','feat'));ft.appendChild(b);});
-  var rm=$('rm');rm.innerHTML='';
-  D.rooms.forEach(function(r){var b=document.createElement('div');b.className='box';b.appendChild(thumb(r.img));
-    var h=document.createElement('b');h.textContent='Room '+r.n;b.appendChild(h);
-    b.appendChild(field('Type',r.tier,'text',function(v){r.tier=v;}));b.appendChild(field('Price (K)',r.price,'number',function(v){r.price=v;}));
-    b.appendChild(field('Note',r.note,'text',function(v){r.note=v;}));b.appendChild(photo('Photo',r,'img','room'+r.n));rm.appendChild(b);});
-  $('wa').value=D.whatsapp||'';
-  $('supabase-url').value=D.supabaseUrl||'';
-  $('supabase-key').value=D.supabaseAnonKey||'';
-}
-$('wa').oninput=function(){D.whatsapp=$('wa').value.replace(/\D/g,'');};
-$('supabase-url').oninput=function(){D.supabaseUrl=$('supabase-url').value.trim().replace(/\/+$/,'');};
-$('supabase-key').oninput=function(){D.supabaseAnonKey=$('supabase-key').value.trim();};
-$('addsl').onchange=function(){
-  var f=this.files[0];if(!f)return;var room=Number($('slroom').value);
-  addImg(f,'slide').then(function(p){D.slides.push({img:p,room:room});draw();say('Slide added. Press Save and publish.');}).catch(function(e){say(e.message,1);});
-  this.value='';
-};
-$('save').onclick=async function(){
-  try{
-    var names=Object.keys(pend),n=0;
-    for(var p of names){say('Uploading photo '+(++n)+' of '+names.length+'…');
-      await api(p,'PUT',{message:'Add '+p,content:pend[p],branch:S.b});delete pend[p];}
-    say('Saving changes…');
-    var cur=await api('data.json');
-    await api('data.json','PUT',{message:'Update site content',content:utf8(JSON.stringify(D,null,1)),sha:cur.sha,branch:S.b});
-    say('Saved. The live site updates in about a minute.');
-  }catch(e){say('Save failed: '+e.message,1);}
-};
-</script>
-</body>
-</html>
+var $=function(i){return document.getElementById(i)},U="",K="",T=null,C=null,B=[],tab="req";
+function say(t,bad){var m=$("msg");m.textContent=t||"";m.className=bad?"no":"ok"}
+function hd(){return{apikey:K,Authorization:"Bearer "+(T||K),"Content-Type":"application/json"}}
+function api(p,o){o=o||{};o.headers=Object.assign(hd(),o.headers||{});return fetch(U+p,o).then(function(r){return r.text().then(function(x){var j;try{j=JSON.parse(x)}catch(e){j=x}if(!r.ok)throw new Error(r.status===409||/exclusion|overlap/i.test(x)?"That room is already confirmed for overlapping dates.":(j&&j.message)||"Something went wrong ("+r.status+").");return j})})}
+fetch("data.json",{cache:"no-cache"}).then(function(r){return r.json()}).then(function(d){U=d.supabaseUrl.replace(/\/+$/,"");K=d.supabaseAnonKey;try{var s=JSON.parse(localStorage.mi||"null");if(s&&s.exp>Date.now()){T=s.t}}catch(e){}start()}).catch(function(){say("Could not load the site settings. Please try again.",1)});
+function start(){if(T){load()}else{$("login").hidden=false}}
+$("go").onclick=function(){say("Signing in...");fetch(U+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:K,"Content-Type":"application/json"},body:JSON.stringify({email:$("em").value.trim(),password:$("pw").value})}).then(function(r){return r.json()}).then(function(j){if(!j.access_token)throw 0;T=j.access_token;try{localStorage.mi=JSON.stringify({t:T,exp:Date.now()+(j.expires_in-60)*1000})}catch(e){}$("pw").value="";load()}).catch(function(){say("Wrong email or password.",1)})};
+$("out").onclick=function(){try{localStorage.removeItem("mi")}catch(e){}location.reload()};
+function load(){say("Loading...");Promise.all([api("/rest/v1/site_content?id=eq.1&select=data"),api("/rest/v1/bookings?select=*&order=created_at.desc")]).then(function(a){if(!a[0].length)throw new Error("");C=a[0][0].data;B=a[1];$("login").hidden=true;$("app").hidden=false;say("");draw()}).catch(function(e){T=null;try{localStorage.removeItem("mi")}catch(x){}$("app").hidden=true;$("login").hidden=false;say("This login is not allowed to manage the site. Check the email you were given.",1)})}
+function draw(){var t=[["req","Booking requests"],["rooms","Rooms & prices"],["home","Home page"],["contact","Contact"]];$("tabs").innerHTML="";t.forEach(function(x){var b=document.createElement("button");b.textContent=x[1];b.className=tab===x[0]?"on":"";b.onclick=function(){tab=x[0];draw()};$("tabs").appendChild(b)});var v=$("view");v.innerHTML="";({req:reqs,rooms:rooms,home:home,contact:contact})[tab](v)}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function reqs(v){var p=B.filter(function(b){return b.status==="pending"}),o=B.filter(function(b){return b.status!=="pending"});v.appendChild(el("h2","","Waiting for your answer ("+p.length+")"));if(!p.length)v.appendChild(el("p","mu","No new requests."));p.forEach(function(b){v.appendChild(card(b,1))});v.appendChild(el("h2","","Earlier requests"));o.forEach(function(b){v.appendChild(card(b,0))})}
+function card(b,act){var c=el("div","card");c.appendChild(el("b","","Room "+b.room_number+" · "+(b.nickname||"No name")+" · "+b.booking_code));c.appendChild(el("div","mu",b.check_in+" to "+b.check_out+" · "+b.guests+" guest(s) · K"+b.total+" · "+b.status));if(act){var r=el("div","row");var a=el("button","","Approve"),d=el("button","bad","Decline");a.onclick=function(){setS(b,"confirmed")};d.onclick=function(){setS(b,"rejected")};r.appendChild(a);r.appendChild(d);c.appendChild(r)}else if(b.status==="confirmed"){var x=el("button","bad","Cancel booking");x.onclick=function(){if(confirm("Cancel this booking and free the room?"))setS(b,"rejected")};c.appendChild(x)}return c}
+function setS(b,s){say("Saving...");api("/rest/v1/bookings?id=eq."+b.id,{method:"PATCH",body:JSON.stringify({status:s})}).then(function(){b.status=s;say(s==="confirmed"?"Approved. The room is now blocked for those dates.":"Done.");draw()}).catch(function(e){say(e.message,1)})}
+function fld(p,l,v,t,f){p.appendChild(el("label","",l));var i=document.createElement("input");i.type=t||"text";i.value=v==null?"":v;i.oninput=function(){f(t==="number"?+i.value:i.value)};p.appendChild(i)}
+function pic(p,o,k,name){var im=el("img","th");im.hidden=!o[k];im.src=o[k]||"";p.appendChild(im);var f=document.createElement("input");f.type="file";f.accept="image/*";f.onchange=function(){if(f.files[0])up(f.files[0],name).then(function(u){o[k]=u;im.src=u;im.hidden=false;say("Photo added. Press Save changes to publish it.")}).catch(function(e){say(e.message,1)})};p.appendChild(el("label","","Photo"));p.appendChild(f);if(o[k]){var r=el("button","alt","Remove photo");r.onclick=function(){o[k]="";draw()};p.appendChild(r)}}
+function up(file,name){say("Uploading photo...");return new Promise(function(res,rej){var u=URL.createObjectURL(file),im=new Image();im.onerror=function(){rej(new Error("That file is not a photo."))};im.onload=function(){var k=Math.min(1,1400/im.width),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){res(b)},"image/jpeg",.82)};im.src=u}).then(function(b){var p=name+"-"+Date.now()+".jpg";return fetch(U+"/storage/v1/object/site-images/"+p,{method:"POST",headers:{apikey:K,Authorization:"Bearer "+T,"Content-Type":"image/jpeg"},body:b}).then(function(r){if(!r.ok)throw new Error("Photo upload failed.");return U+"/storage/v1/object/public/site-images/"+p})})}
+function save(){say("Saving...");api("/rest/v1/site_content?id=eq.1",{method:"PATCH",body:JSON.stringify({data:C,updated_at:new Date().toISOString()})}).then(function(){say("Saved. The website is updated.")}).catch(function(e){say(e.message,1)})}
+function sv(v){var p=el("p");var b=el("button","","Save changes");b.onclick=save;p.appendChild(b);v.appendChild(p)}
+function rooms(v){C.rooms.forEach(function(r){var c=el("div","card");c.appendChild(el("b","","Room "+r.n));fld(c,"Type (e.g. Standard)",r.tier,"text",function(x){r.tier=x});fld(c,"Price per night (K)",r.price,"number",function(x){r.price=x});fld(c,"Short note",r.note,"text",function(x){r.note=x});pic(c,r,"img","room"+r.n);v.appendChild(c)});sv(v)}
+function home(v){v.appendChild(el("h2","","Highlights"));C.features.forEach(function(f,i){var c=el("div","card");fld(c,"Title",f.title,"text",function(x){f.title=x});fld(c,"Text",f.text,"text",function(x){f.text=x});pic(c,f,"img","feature"+i);v.appendChild(c)});v.appendChild(el("h2","","Top slideshow photos"));C.slides.forEach(function(s,i){var c=el("div","card");c.appendChild(el("label","","Shows which room?"));var sel=document.createElement("select");C.rooms.forEach(function(r){var o=el("option","","Room "+r.n);o.value=r.n;sel.appendChild(o)});sel.value=s.room;sel.onchange=function(){s.room=+sel.value};c.appendChild(sel);pic(c,s,"img","slide"+i);var d=el("button","bad","Remove this slide");d.onclick=function(){C.slides.splice(i,1);draw()};c.appendChild(d);v.appendChild(c)});var a=el("button","alt","Add a slide");a.onclick=function(){C.slides.push({room:C.rooms[0].n,img:""});draw()};v.appendChild(a);sv(v)}
+function contact(v){var c=el("div","card");fld(c,"WhatsApp number (with country code, digits only, e.g. 260976723705)",C.whatsapp,"text",function(x){C.whatsapp=x.replace(/\D/g,"")});v.appendChild(c);sv(v)}
+</script></main></body></html>
