@@ -25,7 +25,7 @@
  "features": [
   {
    "title": "9 rooms",
-   "text": "Three price levels, K350 to K450 a night.",
+   "text": "Four price levels, K350 to K550 a night.",
    "img": ""
   },
   {
@@ -45,68 +45,14 @@
   }
  ],
  "rooms": [
-  {
-   "n": 1,
-   "tier": "Standard",
-   "price": 450,
-   "note": "Double bed",
-   "img": "images/room1-1795845787671.jpg"
-  },
-  {
-   "n": 2,
-   "tier": "Standard",
-   "price": 450,
-   "note": "Double bed",
-   "img": "images/room2-1795845796958.jpg"
-  },
-  {
-   "n": 3,
-   "tier": "Standard",
-   "price": 450,
-   "note": "Double bed",
-   "img": "images/room3-1795845805010.jpg"
-  },
-  {
-   "n": 4,
-   "tier": "Standard",
-   "price": 450,
-   "note": "Double bed",
-   "img": "images/room4-1795845812556.jpg"
-  },
-  {
-   "n": 5,
-   "tier": "Comfort",
-   "price": 500,
-   "note": "Larger room",
-   "img": "images/room5-1795845821208.jpg"
-  },
-  {
-   "n": 6,
-   "tier": "Comfort",
-   "price": 550,
-   "note": "Larger room",
-   "img": "images/room6-1795845832487.jpg"
-  },
-  {
-   "n": 7,
-   "tier": "Comfort",
-   "price": 550,
-   "note": "Larger room",
-   "img": "images/room7-1795845840071.jpg"
-  },
-  {
-   "n": 8,
-   "tier": "Comfort",
-   "price": 450,
-   "note": "Larger room",
-   "img": "images/room8-1795845847361.jpg"
-  },
-  {
-   "n": 11,
-   "tier": "Deluxe",
-   "price": 350,
-   "note": "Best room",
-   "img": "images/room11-1795845871369.jpg"
-  }
+  {"n": 1, "tier": "Standard", "price": 450, "note": "Private room", "img": ""},
+  {"n": 2, "tier": "Standard", "price": 450, "note": "Private room", "img": ""},
+  {"n": 3, "tier": "Standard", "price": 450, "note": "Private room", "img": ""},
+  {"n": 4, "tier": "Standard", "price": 450, "note": "Private room", "img": ""},
+  {"n": 5, "tier": "Comfort", "price": 500, "note": "Private room", "img": ""},
+  {"n": 6, "tier": "Deluxe", "price": 550, "note": "Private room", "img": ""},
+  {"n": 7, "tier": "Deluxe", "price": 550, "note": "Private room", "img": ""},
+  {"n": 8, "tier": "Standard", "price": 450, "note": "Private room", "img": ""},
+  {"n": 11, "tier": "Economy", "price": 350, "note": "Private room", "img": ""}
  ]
 }
